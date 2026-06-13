@@ -2,6 +2,57 @@
 
 Now that we’ve discussed more about object oriented design philosophies and techniques like decorators we will be looking at building more complex objects. In this case we will be building a cash register object to simulate different functions of a cash register for an e-commerce site. 
 
+## Usage
+
+The `CashRegister` class lives in [lib/cash_register.py](lib/cash_register.py). It models a
+register that tracks a running total, the list of items rung up, a history of
+transactions, and an optional percentage discount.
+
+```python
+from cash_register import CashRegister
+
+# Create a register, optionally with a percentage discount (0-100).
+register = CashRegister(20)          # 20% off the total
+plain_register = CashRegister()      # no discount (default 0)
+
+# Add items: add_item(item, price, quantity=1)
+register.add_item("eggs", 0.98)
+register.add_item("book", 5.00, 3)   # quantity is optional
+
+register.total   # => 15.98
+register.items   # => ['eggs', 'book', 'book', 'book']
+
+# Apply the discount to the running total.
+register.apply_discount()
+# prints: "After the discount, the total comes to $12.784."
+
+# Calling apply_discount() on a register with no discount:
+plain_register.apply_discount()
+# prints: "There is no discount to apply."
+
+# Undo the most recent transaction (restores total and items).
+register.void_last_transaction()
+```
+
+### Attributes
+* `discount` – percentage discount (validated as an integer between 0 and 100).
+* `total` – running total of everything added to the register.
+* `items` – flat list with one entry per unit added.
+* `previous_transactions` – record of each `add_item` call, used to void transactions.
+
+### Methods
+* `add_item(item, price, quantity=1)` – adds an item (and its cost) to the register.
+* `apply_discount()` – subtracts the discount percentage from the total.
+* `void_last_transaction()` – reverses the most recent transaction.
+
+### Running the tests
+
+```bash
+pipenv install
+pipenv shell
+pytest -v
+```
+
 ## Tools & Resources
 * [GitHub Repo](https://github.com/learn-co-curriculum/oop-p2-cash-register-lab)
 * [Python Classes](https://docs.python.org/3/tutorial/classes.html)
